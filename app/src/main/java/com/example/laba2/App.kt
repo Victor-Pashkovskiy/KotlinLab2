@@ -1,6 +1,7 @@
 package com.example.laba2
 
 import android.app.Application
+import com.example.laba2.data.TracksRepositoryImpl
 import com.example.laba2.data.di.repositoryModule
 import com.example.laba2.presentation.SearchViewModel
 import org.koin.android.ext.koin.androidContext
@@ -15,7 +16,7 @@ class App : Application() {
             androidContext(this@App)
             val viewModelModule = module {
                 viewModel {
-                    SearchViewModel(tracksInteractor = get())
+                    SearchViewModel(tracksRepository = TracksRepositoryImpl())
                 }
             }
             modules(repositoryModule, viewModelModule)

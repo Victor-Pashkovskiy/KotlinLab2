@@ -17,8 +17,9 @@ import com.example.laba2.ui.theme.PlaylistMakerTheme
 import com.google.gson.Gson
 
 class MainActivity : ComponentActivity() {
+    // Убрали (this) из фабрики
     private val searchViewModel by viewModels<SearchViewModel> {
-        SearchViewModel.getViewModelFactory(this)
+        SearchViewModel.getViewModelFactory()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
