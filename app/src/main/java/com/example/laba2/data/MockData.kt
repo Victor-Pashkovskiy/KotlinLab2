@@ -1,7 +1,11 @@
 package com.example.laba2.data
 
+import com.example.laba2.domain.model.Playlist
+import com.example.laba2.domain.model.Track
+
 object MockData {
-    private fun art(seed: Int) = "https://dummyimage.com/200x200/3772E7/FFFFFF.png&text=Cover"
+    // Теперь seed используется в строке, чтобы не было предупреждения
+    private fun art(seed: Int) = "https://dummyimage.com/200x200/3772E7/FFFFFF.png&text=Cover$seed"
 
     val tracks: List<Track> = listOf(
         Track(1, "Yesterday (Remastered 2009)", "The Beatles", 175_000, art(1)),
@@ -16,9 +20,27 @@ object MockData {
     )
 
     val playlists: List<Playlist> = listOf(
-        Playlist(1, "Best songs 2021", "Мои любимые песни", art(101), 98),
-        Playlist(2, "Summer Party", "Летнее настроение", art(102), 157),
-        Playlist(3, "Morning", "Утренний плейлист", art(103), 32)
+        Playlist(
+            id = 1,
+            name = "Best songs 2021",
+            description = "Мои любимые песни",
+            coverImageUri = art(101),
+            tracks = emptyList()
+        ),
+        Playlist(
+            id = 2,
+            name = "Summer Party",
+            description = "Летнее настроение",
+            coverImageUri = art(102),
+            tracks = emptyList()
+        ),
+        Playlist(
+            id = 3,
+            name = "Morning",
+            description = "Утренний плейлист",
+            coverImageUri = art(103),
+            tracks = emptyList()
+        )
     )
 
     val searchHistory: MutableList<Track> = mutableListOf(
