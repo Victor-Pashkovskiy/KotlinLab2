@@ -1,6 +1,7 @@
 package com.example.laba2.ui.navigation
 
 import android.net.Uri
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavBackStackEntry
@@ -10,6 +11,7 @@ import androidx.navigation.compose.composable
 import com.example.laba2.domain.model.Track
 import com.example.laba2.presentation.SearchViewModel
 import com.example.laba2.ui.main.MainScreen
+import com.example.laba2.ui.screens.BottomSheetScreen
 import com.example.laba2.ui.search.DetailsScreen
 import com.example.laba2.ui.search.SearchScreen
 import com.example.laba2.ui.setting.SettingScreen
@@ -31,7 +33,14 @@ fun PlaylistHost(
         composable(route = "main") {
             MainScreen(
                 onSearchClick = { navController.navigate("search") },
-                onSettingsClick = { navController.navigate("setting") }
+                onSettingsClick = { navController.navigate("setting") },
+                onBottomSheetClick = { navController.navigate("bottom_sheet") } // <-- ВОТ ЭТОГО НЕ ХВАТАЛО
+            )
+        }
+
+        composable("bottom_sheet") {
+            BottomSheetScreen(
+                modifier = Modifier.fillMaxSize()
             )
         }
 

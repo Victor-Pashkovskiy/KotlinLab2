@@ -36,6 +36,7 @@ fun MainScreen(
     onSettingsClick: () -> Unit = {},
     onPlaylistsClick: () -> Unit = {},
     onFavoritesClick: () -> Unit = {},
+    onBottomSheetClick: () -> Unit = {},
     navigateToSearch: () -> Unit = onSearchClick,
     navigateToSettings: () -> Unit = onSettingsClick,
     modifier: Modifier = Modifier
@@ -48,7 +49,6 @@ fun MainScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // Blue Header "Playlist Maker"
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -66,7 +66,6 @@ fun MainScreen(
             )
         }
 
-        // Menu items
         MainMenuItem(
             icon = painterResource(R.drawable.ic_search),
             title = stringResource(R.string.menu_search),
@@ -89,6 +88,12 @@ fun MainScreen(
             icon = painterResource(R.drawable.ic_settings),
             title = stringResource(R.string.menu_settings),
             onClick = settingsAction
+        )
+
+        MainMenuItem(
+            icon = painterResource(R.drawable.ic_search),
+            title = "BottomSheet",
+            onClick = onBottomSheetClick
         )
     }
 }
