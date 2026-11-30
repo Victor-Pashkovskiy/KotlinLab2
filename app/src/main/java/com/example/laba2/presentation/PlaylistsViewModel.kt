@@ -4,8 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.laba2.data.MockData
-import com.example.laba2.data.PlaylistsRepositoryImpl
-import com.example.laba2.domain.api.PlaylistsRepository
 import com.example.laba2.domain.model.Playlist
 import com.example.laba2.domain.model.Track
 import kotlinx.coroutines.Dispatchers
@@ -15,34 +13,20 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class PlaylistsViewModel : ViewModel() {
-    private val repository: PlaylistsRepository = PlaylistsRepositoryImpl()
-
-    // Для экрана плейлистов
-    val playlists: Flow<List<Playlist>> = repository.getAllPlaylists()
-
-    // Для избранного (используем локальный стейт, так как отдельного репозитория нет)
-    private val _favorites = MutableStateFlow(MockData.favorites.toList())
+    private val _playlists = MutableStateFlow(MockData.playlists)
+    val playlists: Flow<List<Playlist>> = _playlists
 
     fun createNewPlaylist(name: String, description: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            repository.addNewPlaylist(name, description)
+            val newList = _playlists.value.toMutableList()
+            val nextId = (newList.maxOfOrNull { it.id } ?: 0L) + 1
+            newList.add(Playlist(id = nextId, name = name, description = description, tracks = emptyList()))
+            _playlists.update { newList }
         }
     }
 
     fun toggleFavorite(track: Track, isFavorite: Boolean) {
-        viewModelScope.launch(Dispatchers.IO) {
-            // Обновляем в общем списке треков
-            MockData.tracks.find { it.id == track.id }?.favorite = isFavorite
-            // Обновляем локальный список избранного
-            if (isFavorite) {
-                if (MockData.favorites.none { it.id == track.id }) {
-                    MockData.favorites.add(track.copy(favorite = true))
-                }
-            } else {
-                MockData.favorites.removeIf { it.id == track.id }
-            }
-            _favorites.update { MockData.favorites.toList() }
-        }
+        // Заглушка для избранного
     }
 
     companion object {

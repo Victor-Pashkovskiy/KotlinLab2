@@ -64,6 +64,7 @@ fun SearchScreen(
             .statusBarsPadding()
             .padding(horizontal = 16.dp)
     ) {
+        // Шапка
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -88,6 +89,7 @@ fun SearchScreen(
         }
         Spacer(modifier = Modifier.height(4.dp))
 
+        // Строка поиска
         OutlinedTextField(
             modifier = Modifier
                 .fillMaxWidth()
@@ -158,12 +160,14 @@ fun SearchScreen(
             )
         )
 
+        // Контент
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(top = 16.dp)
         ) {
             if (text.isEmpty()) {
+                // История
                 if (history.isNotEmpty()) {
                     LazyColumn {
                         items(history) { track ->
@@ -187,6 +191,7 @@ fun SearchScreen(
                     }
                 }
             } else {
+                // Результаты поиска
                 when (val state = screenState) {
                     is SearchState.Initial, is SearchState.Searching -> {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -196,7 +201,18 @@ fun SearchScreen(
                     is SearchState.Success -> {
                         val tracks = state.foundList
                         if (tracks.isEmpty()) {
-                            InformerState(stringResource(R.string.search_nothing_found))
+                            // ПЛЕЙСХОЛДЕР: НИЧЕГО НЕ НАЙДЕНО
+                            Column(
+                                modifier = Modifier.fillMaxSize(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Text(
+                                    text = "Ничего не нашлось",
+                                    fontSize = 18.sp,
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
+                            }
                         } else {
                             LazyColumn {
                                 itemsIndexed(tracks) { index, track ->
@@ -216,10 +232,32 @@ fun SearchScreen(
                         }
                     }
                     is SearchState.Fail -> {
-                        InformerState(
-                            titleText = state.error,
-                            subtitleText = stringResource(R.string.check_connection)
-                        )
+                        // ПЛЕЙСХОЛДЕР: ОШИБКА СЕРВЕРА
+                        Column(
+                            modifier = Modifier.fillMaxSize(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text(
+                                text = "Произошла ошибка",
+                                fontSize = 18.sp,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "Проверьте подключение к интернету",
+                                fontSize = 14.sp,
+                                color = YpGray,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Button(
+                                onClick = { searchViewModel.retry() },
+                                colors = ButtonDefaults.buttonColors(containerColor = YpBlue)
+                            ) {
+                                Text("Обновить", color = Color.White)
+                            }
+                        }
                     }
                 }
             }
@@ -227,36 +265,6 @@ fun SearchScreen(
     }
 }
 
-@Composable
-private fun InformerState(
-    titleText: String,
-    subtitleText: String? = null,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier.fillMaxSize().padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = titleText,
-            fontSize = 18.sp,
-            color = MaterialTheme.colorScheme.onBackground,
-            textAlign = TextAlign.Center
-        )
-        subtitleText?.let {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = it,
-                fontSize = 14.sp,
-                color = YpGray,
-                textAlign = TextAlign.Center
-            )
-        }
-    }
-}
-
-// Я ПЕРЕИМЕНОВАЛ ЭТУ ФУНКЦИЮ, ЧТОБЫ НЕ БЫЛО КОНФЛИКТА
 @Composable
 private fun SearchTrackItem(
     track: Track,
