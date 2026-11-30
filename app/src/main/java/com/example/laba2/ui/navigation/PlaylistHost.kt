@@ -1,5 +1,6 @@
 package com.example.laba2.ui.navigation
 
+import com.example.laba2.presentation.PlaylistViewModel
 import android.net.Uri
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -7,13 +8,15 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.example.laba2.domain.model.Track
 import com.example.laba2.presentation.PlaylistsViewModel
 import com.example.laba2.presentation.SearchViewModel
 import com.example.laba2.ui.main.MainScreen
-import com.example.laba2.ui.screens.* // Импортируем все новые экраны
+import com.example.laba2.ui.screens.*
 import com.example.laba2.ui.search.SearchScreen
 import com.example.laba2.ui.setting.SettingScreen
 import com.google.gson.Gson
@@ -26,7 +29,6 @@ fun PlaylistHost(
     gson: Gson,
     searchViewModel: SearchViewModel
 ) {
-    // Создаем ViewModel для плейлистов
     val playlistsViewModel: PlaylistsViewModel =
         viewModel(factory = PlaylistsViewModel.getViewModelFactory())
 
@@ -41,7 +43,7 @@ fun PlaylistHost(
                 onSettingsClick = { navController.navigate("setting") },
                 onPlaylistsClick = { navController.navigate("playlists") },
                 onFavoritesClick = { navController.navigate("favorites") },
-                onBottomSheetClick = { navController.navigate("bottom_sheet") } // Оставил твой старый маршрут
+                onBottomSheetClick = { navController.navigate("bottom_sheet") }
             )
         }
 
@@ -53,9 +55,7 @@ fun PlaylistHost(
             SearchScreen(
                 searchViewModel = searchViewModel,
                 navigateToDetailScreen = { track ->
-                    // ВОТ ЭТА СТРОКА ДОБАВЛЯЕТ ТРЕК В ИСТОРИЮ:
                     searchViewModel.addToHistory(track)
-
                     val json = Uri.encode(gson.toJson(track))
                     navController.navigate("details/$json")
                 },
@@ -79,8 +79,29 @@ fun PlaylistHost(
             PlaylistsScreen(
                 playlistsViewModel = playlistsViewModel,
                 addNewPlaylist = { navController.navigate("new_playlist") },
-                navigateToPlaylist = { /* Пока пусто, сделаем позже */ },
+                navigateToPlaylist = { playlistId ->
+                    navController.navigate("playlist/$playlistId")
+                },
                 navigateBack = { navController.popBackStack() }
+            )
+        }
+
+        // НОВЫЙ МАРШРУТ ДЛЯ ЭКРАНА ПЛЕЙЛИСТА
+        composable(
+            route = "playlist/{playlistId}",
+            arguments = listOf(navArgument("playlistId") { type = NavType.LongType })
+        ) { backStackEntry ->
+            val playlistId = backStackEntry.arguments?.getLong("playlistId") ?: 0L
+            val playlistViewModel: PlaylistViewModel = viewModel(
+                factory = PlaylistViewModel.getViewModelFactory(playlistId)
+            )
+            PlaylistScreen(
+                playlistViewModel = playlistViewModel,
+                onBackClick = { navController.popBackStack() },
+                onTrackClick = { track ->
+                    val json = Uri.encode(gson.toJson(track))
+                    navController.navigate("details/$json")
+                }
             )
         }
 

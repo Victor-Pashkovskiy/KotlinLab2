@@ -28,6 +28,8 @@ class SearchViewModel(
     private val _history = MutableStateFlow<List<Track>>(emptyList())
     val history = _history.asStateFlow()
 
+    private var lastQuery = ""
+
     init {
         viewModelScope.launch {
             _searchQuery
@@ -40,7 +42,14 @@ class SearchViewModel(
     }
 
     fun updateQuery(query: String) {
+        lastQuery = query
         _searchQuery.value = query
+    }
+
+    fun retry() {
+        if (lastQuery.isNotBlank()) {
+            performSearch(lastQuery)
+        }
     }
 
     private fun performSearch(request: String) {
@@ -59,9 +68,7 @@ class SearchViewModel(
         val current = _history.value.toMutableList()
         current.removeAll { it.id == track.id }
         current.add(0, track)
-        if (current.size > 10) {
-            current.removeAt(current.lastIndex)
-        }
+        if (current.size > 10) current.removeAt(current.lastIndex)
         _history.update { current }
     }
 
@@ -74,9 +81,15 @@ class SearchViewModel(
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    // Передаем реализацию репозитория без аргументов
                     return SearchViewModel(TracksRepositoryImpl()) as T
                 }
             }
     }
+}
+
+sealed class SearchState {
+    object Initial : SearchState()
+    object Searching : SearchState()
+    data class Success(val foundList: List<Track>) : SearchState()
+    data class Fail(val error: String) : SearchState()
 }
