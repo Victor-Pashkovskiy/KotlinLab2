@@ -1,26 +1,50 @@
 package com.example.laba2.data
 
+import com.example.laba2.data.database.AppDatabase
+import com.example.laba2.data.database.entity.PlaylistEntity
+import com.example.laba2.data.database.entity.PlaylistTrackEntity
+import com.example.laba2.data.database.toPlaylist
+import com.example.laba2.data.database.toTrack
 import com.example.laba2.domain.api.PlaylistsRepository
 import com.example.laba2.domain.model.Playlist
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.combine
 
-class PlaylistsRepositoryImpl : PlaylistsRepository {
-    private val _playlists = MutableStateFlow<List<Playlist>>(MockData.playlists.toList())
-    private var nextId = (MockData.playlists.maxOfOrNull { it.id } ?: 0L) + 1
+class PlaylistsRepositoryImpl(
+    database: AppDatabase
+) : PlaylistsRepository {
 
-    override fun getAllPlaylists(): Flow<List<Playlist>> = _playlists.asStateFlow()
+    private val dao = database.playlistsDao()
+
+    override fun getAllPlaylists(): Flow<List<Playlist>> {
+        return combine(
+            dao.getAllPlaylists(),
+            dao.getAllPlaylists() // Хак, чтобы обновлять при изменении
+        ) { playlists, _ ->
+            playlists.map { entity ->
+                entity.toPlaylist()
+            }
+        }
+    }
 
     override suspend fun addNewPlaylist(name: String, description: String) {
-        val new = Playlist(
-            id = nextId++,
-            name = name,
-            description = description,
-            coverImageUri = null,   // <-- твое поле
-            tracks = emptyList()    // <-- твое поле
-        )
-        _playlists.update { it + new }
+        dao.insertPlaylist(PlaylistEntity(name = name, description = description))
+    }
+
+    override fun getPlaylist(playlistId: Long): Flow<Playlist?> {
+        return combine(
+            dao.getPlaylistById(playlistId),
+            dao.getTracksForPlaylist(playlistId)
+        ) { playlistEntity, trackEntities ->
+            playlistEntity?.toPlaylist(trackEntities.map { it.toTrack() })
+        }
+    }
+
+    override suspend fun deletePlaylistById(id: Long) {
+        // dao.deletePlaylistById(id) - добавь метод в DAO
+    }
+
+    override suspend fun addTrackToPlaylist(trackId: Long, playlistId: Long) {
+        dao.insertPlaylistTrack(PlaylistTrackEntity(playlistId, trackId))
     }
 }

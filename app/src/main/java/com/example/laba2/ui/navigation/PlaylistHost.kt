@@ -1,5 +1,6 @@
 package com.example.laba2.ui.navigation
 
+import org.koin.androidx.compose.koinViewModel
 import com.example.laba2.presentation.PlaylistViewModel
 import android.net.Uri
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,8 +30,7 @@ fun PlaylistHost(
     gson: Gson,
     searchViewModel: SearchViewModel
 ) {
-    val playlistsViewModel: PlaylistsViewModel =
-        viewModel(factory = PlaylistsViewModel.getViewModelFactory())
+    val playlistsViewModel: PlaylistsViewModel = koinViewModel()
 
     NavHost(
         navController = navController,

@@ -2,49 +2,46 @@ package com.example.laba2.data.network
 
 import com.example.laba2.data.TracksStorage
 import com.example.laba2.data.TracksStorageImpl
+import com.example.laba2.data.database.AppDatabase
+import com.example.laba2.data.database.toEntity
+import com.example.laba2.data.database.toTrack
 import com.example.laba2.domain.api.TracksRepository
 import com.example.laba2.domain.model.Track
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.map
 import java.text.SimpleDateFormat
 import java.util.Locale
 
 class TracksRepositoryImpl(
-    private val tracksStorage: TracksStorage = TracksStorageImpl()
+    private val tracksStorage: TracksStorage = TracksStorageImpl(),
+    database: AppDatabase
 ) : TracksRepository {
 
-    private val _favorites = MutableStateFlow<List<Track>>(emptyList())
+    private val dao = database.tracksDao()
 
     override suspend fun searchTracks(expression: String): List<Track> {
-        kotlinx.coroutines.delay(1000) // Имитация задержки сети
-
         return tracksStorage.getTracks()
-            .filter {
-                it.trackName.contains(expression, ignoreCase = true) ||
-                        it.artistName.contains(expression, ignoreCase = true)
-            }
-            .mapIndexed { index, trackDto -> // Используем mapIndexed для генерации id
+            .filter { it.trackName.contains(expression, ignoreCase = true) }
+            .mapIndexed { index, trackDto ->
                 Track(
-                    trackId = index.toLong(), // Генерируем id
+                    trackId = index.toLong(),
                     trackName = trackDto.trackName,
                     artistName = trackDto.artistName,
                     trackTime = SimpleDateFormat("mm:ss", Locale.getDefault()).format(trackDto.trackTimeMillis),
-                    artworkUrl100 = "" // В TrackDto этого поля нет, оставляем пустым
+                    artworkUrl100 = ""
                 )
             }
     }
 
-    override fun getFavoriteTracks(): Flow<List<Track>> = _favorites.asStateFlow()
+    override fun getFavoriteTracks(): Flow<List<Track>> {
+        return dao.getFavoriteTracks().map { list -> list.map { it.toTrack() } }
+    }
 
     override suspend fun updateTrackFavoriteStatus(track: Track, isFavorite: Boolean) {
-        if (isFavorite) {
-            if (_favorites.value.none { it.id == track.id }) {
-                _favorites.update { it + track.copy(favorite = true) }
-            }
-        } else {
-            _favorites.update { list -> list.filter { it.id != track.id } }
-        }
+        dao.insertTrack(track.copy(favorite = isFavorite).toEntity())
+    }
+
+    override suspend fun getTrackById(id: Long): Track? {
+        return dao.getTrackById(id)?.toTrack()
     }
 }

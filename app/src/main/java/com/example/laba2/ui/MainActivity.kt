@@ -4,7 +4,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -15,13 +14,9 @@ import com.example.laba2.presentation.SearchViewModel
 import com.example.laba2.ui.navigation.PlaylistHost
 import com.example.laba2.ui.theme.PlaylistMakerTheme
 import com.google.gson.Gson
+import org.koin.androidx.compose.koinViewModel
 
 class MainActivity : ComponentActivity() {
-    // Убрали (this) из фабрики
-    private val searchViewModel by viewModels<SearchViewModel> {
-        SearchViewModel.getViewModelFactory()
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -33,7 +28,8 @@ class MainActivity : ComponentActivity() {
                         navController = rememberNavController(),
                         gson = remember { Gson() },
                         startDestination = "main",
-                        searchViewModel = searchViewModel
+                        // Передаем viewModel, созданную через Koin
+                        searchViewModel = koinViewModel<SearchViewModel>()
                     )
                 }
             }
