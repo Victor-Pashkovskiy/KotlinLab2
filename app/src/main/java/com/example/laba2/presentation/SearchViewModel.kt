@@ -3,7 +3,7 @@ package com.example.laba2.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.example.laba2.data.network.TracksRepositoryImpl
+import com.example.laba2.data.database.AppDatabase
 import com.example.laba2.domain.api.TracksRepository
 import com.example.laba2.domain.model.Track
 import kotlinx.coroutines.Dispatchers
@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
+import com.example.laba2.data.network.TracksRepositoryImpl
 
 @OptIn(FlowPreview::class)
 class SearchViewModel(
@@ -77,11 +78,11 @@ class SearchViewModel(
     }
 
     companion object {
-        fun getViewModelFactory(): ViewModelProvider.Factory =
+        fun getViewModelFactory(database: AppDatabase): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return SearchViewModel(TracksRepositoryImpl()) as T
+                    return SearchViewModel(TracksRepositoryImpl(database = database)) as T
                 }
             }
     }

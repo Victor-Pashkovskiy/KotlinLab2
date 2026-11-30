@@ -7,4 +7,6 @@ interface TracksRepository {
     suspend fun searchTracks(expression: String): List<Track>
     fun getFavoriteTracks(): Flow<List<Track>>
     suspend fun updateTrackFavoriteStatus(track: Track, isFavorite: Boolean)
+
+    suspend fun getTrackById(id: Long): Track?
 }

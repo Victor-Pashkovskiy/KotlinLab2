@@ -2,13 +2,15 @@ package com.example.laba2.ui.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.laba2.domain.model.Track
 import com.example.laba2.presentation.PlaylistsViewModel
@@ -20,6 +22,7 @@ fun TrackDetailsScreen(
     playlistsViewModel: PlaylistsViewModel,
     onBackClick: () -> Unit
 ) {
+    // Берем статус из переданного трека
     var isFavorite by remember { mutableStateOf(track.favorite) }
     var showBottomSheet by remember { mutableStateOf(false) }
     val playlists by playlistsViewModel.playlists.collectAsState(initial = emptyList())
@@ -30,18 +33,13 @@ fun TrackDetailsScreen(
                 title = { Text("Детали трека") },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Назад")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
                     }
                 }
             )
         }
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp)
-        ) {
+        Column(modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp)) {
             Text(track.trackName, style = MaterialTheme.typography.headlineSmall)
             Text(track.artistName, style = MaterialTheme.typography.bodyLarge)
             Text(track.trackTime, style = MaterialTheme.typography.bodyMedium)
@@ -53,7 +51,8 @@ fun TrackDetailsScreen(
                 }) {
                     Icon(
                         imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                        contentDescription = "Избранное"
+                        contentDescription = "Избранное",
+                        tint = if (isFavorite) Color.Red else LocalContentColor.current
                     )
                 }
                 IconButton(onClick = { showBottomSheet = true }) {
@@ -66,13 +65,11 @@ fun TrackDetailsScreen(
             ModalBottomSheet(onDismissRequest = { showBottomSheet = false }) {
                 Column(Modifier.padding(16.dp)) {
                     Text("Выберите плейлист", style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                     playlists.forEach { playlist ->
                         Text(
                             text = playlist.name,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 12.dp),
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
                             style = MaterialTheme.typography.bodyLarge
                         )
                     }
