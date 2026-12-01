@@ -22,9 +22,10 @@ class TracksRepositoryImpl(
     override suspend fun searchTracks(expression: String): List<Track> {
         return tracksStorage.getTracks()
             .filter { it.trackName.contains(expression, ignoreCase = true) }
-            .mapIndexed { index, trackDto ->
+            .map { trackDto ->
                 Track(
-                    trackId = index.toLong(),
+                    // Генерируем уникальный ID на основе названия и исполнителя
+                    trackId = (trackDto.trackName + trackDto.artistName).hashCode().toLong(),
                     trackName = trackDto.trackName,
                     artistName = trackDto.artistName,
                     trackTime = SimpleDateFormat("mm:ss", Locale.getDefault()).format(trackDto.trackTimeMillis),
