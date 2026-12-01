@@ -27,8 +27,14 @@ class PlaylistsRepositoryImpl(
         }
     }
 
-    override suspend fun addNewPlaylist(name: String, description: String) {
-        dao.insertPlaylist(PlaylistEntity(name = name, description = description))
+    override suspend fun addNewPlaylist(name: String, description: String, coverImageUri: String?) {
+        dao.insertPlaylist(
+            PlaylistEntity(
+                name = name,
+                description = description,
+                coverImageUri = coverImageUri
+            )
+        )
     }
 
     override fun getPlaylist(playlistId: Long): Flow<Playlist?> {

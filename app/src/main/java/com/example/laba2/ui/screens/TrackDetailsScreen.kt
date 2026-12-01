@@ -1,5 +1,6 @@
 package com.example.laba2.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -22,7 +23,6 @@ fun TrackDetailsScreen(
     playlistsViewModel: PlaylistsViewModel,
     onBackClick: () -> Unit
 ) {
-    // Берем статус из переданного трека
     var isFavorite by remember { mutableStateOf(track.favorite) }
     var showBottomSheet by remember { mutableStateOf(false) }
     val playlists by playlistsViewModel.playlists.collectAsState(initial = emptyList())
@@ -67,9 +67,17 @@ fun TrackDetailsScreen(
                     Text("Выберите плейлист", style = MaterialTheme.typography.titleMedium)
                     Spacer(modifier = Modifier.height(8.dp))
                     playlists.forEach { playlist ->
+                        // ДОБАВИЛИ КЛИКАБЕЛЬНОСТЬ
                         Text(
                             text = playlist.name,
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    // Добавляем трек в плейлист
+                                    playlistsViewModel.addTrackToPlaylist(track, playlist.id)
+                                    showBottomSheet = false // Закрываем панель
+                                }
+                                .padding(vertical = 12.dp),
                             style = MaterialTheme.typography.bodyLarge
                         )
                     }

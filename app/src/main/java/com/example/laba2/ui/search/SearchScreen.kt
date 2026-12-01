@@ -266,7 +266,7 @@ fun SearchScreen(
 }
 
 @Composable
-private fun SearchTrackItem(
+fun SearchTrackItem(
     track: Track,
     onClick: () -> Unit
 ) {

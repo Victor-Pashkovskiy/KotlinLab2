@@ -113,7 +113,15 @@ fun PlaylistHost(
         }
 
         composable("favorites") {
-            FavoritesScreen(modifier = Modifier.fillMaxSize())
+            FavoritesScreen(
+                playlistsViewModel = playlistsViewModel, // Передаем ViewModel
+                onBackClick = { navController.popBackStack() },
+                onTrackClick = { track ->
+                    // Переход на детали трека
+                    val json = Uri.encode(gson.toJson(track))
+                    navController.navigate("details/$json")
+                }
+            )
         }
 
         composable("setting") {

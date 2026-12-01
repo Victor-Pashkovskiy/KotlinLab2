@@ -69,4 +69,5 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.ksp)
     implementation("io.insert-koin:koin-androidx-compose:3.5.6")
+    implementation("io.coil-kt:coil-compose:2.4.0")
 }
