@@ -9,4 +9,7 @@ interface TracksRepository {
     suspend fun updateTrackFavoriteStatus(track: Track, isFavorite: Boolean)
 
     suspend fun getTrackById(id: Long): Track?
+
+    suspend fun addTrackToPlaylist(track: Track, playlistId: Long)
+    suspend fun removeTrackFromPlaylist(trackId: Long, playlistId: Long)
 }

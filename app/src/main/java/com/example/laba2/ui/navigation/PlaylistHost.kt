@@ -1,12 +1,10 @@
 package com.example.laba2.ui.navigation
 
-import org.koin.androidx.compose.koinViewModel
-import com.example.laba2.presentation.PlaylistViewModel
 import android.net.Uri
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -14,13 +12,20 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.laba2.domain.model.Track
+import com.example.laba2.presentation.PlaylistViewModel
 import com.example.laba2.presentation.PlaylistsViewModel
 import com.example.laba2.presentation.SearchViewModel
 import com.example.laba2.ui.main.MainScreen
-import com.example.laba2.ui.screens.*
+import com.example.laba2.ui.screens.FavoritesScreen
+import com.example.laba2.ui.screens.NewPlaylistScreen
+import com.example.laba2.ui.screens.PlaylistScreen
+import com.example.laba2.ui.screens.PlaylistsScreen
+import com.example.laba2.ui.screens.TrackDetailsScreen
 import com.example.laba2.ui.search.SearchScreen
 import com.example.laba2.ui.setting.SettingScreen
 import com.google.gson.Gson
+import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun PlaylistHost(
@@ -42,20 +47,14 @@ fun PlaylistHost(
                 onSearchClick = { navController.navigate("search") },
                 onSettingsClick = { navController.navigate("setting") },
                 onPlaylistsClick = { navController.navigate("playlists") },
-                onFavoritesClick = { navController.navigate("favorites") },
-                onBottomSheetClick = { navController.navigate("bottom_sheet") }
+                onFavoritesClick = { navController.navigate("favorites") }
             )
-        }
-
-        composable("bottom_sheet") {
-            BottomSheetScreen(modifier = Modifier.fillMaxSize())
         }
 
         composable("search") {
             SearchScreen(
                 searchViewModel = searchViewModel,
                 navigateToDetailScreen = { track ->
-                    searchViewModel.addToHistory(track)
                     val json = Uri.encode(gson.toJson(track))
                     navController.navigate("details/$json")
                 },
@@ -67,10 +66,20 @@ fun PlaylistHost(
             val json = backStackEntry.arguments?.getString("trackJson")
             if (json != null) {
                 val track = gson.fromJson(Uri.decode(json), Track::class.java)
+                val favorites by playlistsViewModel.favoriteList.collectAsState(initial = emptyList())
+                val playlists by playlistsViewModel.playlists.collectAsState(initial = emptyList())
+
                 TrackDetailsScreen(
                     track = track,
-                    playlistsViewModel = playlistsViewModel,
-                    onBackClick = { navController.popBackStack() }
+                    isFavorite = favorites.any { it.id == track.id },
+                    playlists = playlists,
+                    onBackClick = { navController.popBackStack() },
+                    onFavoriteClick = { isFavorite ->
+                        playlistsViewModel.toggleFavorite(track, isFavorite)
+                    },
+                    onAddToPlaylistClick = { playlistId ->
+                        playlistsViewModel.addTrackToPlaylist(track, playlistId)
+                    }
                 )
             }
         }
@@ -86,14 +95,13 @@ fun PlaylistHost(
             )
         }
 
-        // НОВЫЙ МАРШРУТ ДЛЯ ЭКРАНА ПЛЕЙЛИСТА
         composable(
             route = "playlist/{playlistId}",
             arguments = listOf(navArgument("playlistId") { type = NavType.LongType })
         ) { backStackEntry ->
             val playlistId = backStackEntry.arguments?.getLong("playlistId") ?: 0L
-            val playlistViewModel: PlaylistViewModel = viewModel(
-                factory = PlaylistViewModel.getViewModelFactory(playlistId)
+            val playlistViewModel: PlaylistViewModel = koinViewModel(
+                parameters = { parametersOf(playlistId) }
             )
             PlaylistScreen(
                 playlistViewModel = playlistViewModel,
@@ -114,10 +122,9 @@ fun PlaylistHost(
 
         composable("favorites") {
             FavoritesScreen(
-                playlistsViewModel = playlistsViewModel, // Передаем ViewModel
+                playlistsViewModel = playlistsViewModel,
                 onBackClick = { navController.popBackStack() },
                 onTrackClick = { track ->
-                    // Переход на детали трека
                     val json = Uri.encode(gson.toJson(track))
                     navController.navigate("details/$json")
                 }

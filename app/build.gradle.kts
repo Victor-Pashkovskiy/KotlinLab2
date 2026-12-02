@@ -61,6 +61,13 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.coil)
 
+    // DataStore для сохранения истории поиска
+    implementation(libs.androidx.datastore.preferences)
+
+    // Retrofit для работы с iTunes API
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
