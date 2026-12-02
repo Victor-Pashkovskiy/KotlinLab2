@@ -18,10 +18,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.example.laba2.R
 import com.example.laba2.domain.model.Track
 import com.example.laba2.presentation.PlaylistsViewModel
 
@@ -35,35 +39,44 @@ fun FavoritesScreen(
     val favorites by playlistsViewModel.favoriteList.collectAsState(initial = emptyList())
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // Шапка
         Row(
             modifier = Modifier.fillMaxWidth().padding(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBackClick) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.back)
+                )
             }
-            Text("Избранное", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text(
+                text = stringResource(R.string.menu_favorites),
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
 
         if (favorites.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Нет избранных треков", color = Color.Gray)
+                Text(stringResource(R.string.favorites_empty), color = Color.Gray)
             }
         } else {
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
                 itemsIndexed(favorites) { index, track ->
-                    // Используем наш новый элемент с долгим нажатием
                     FavoriteTrackItem(
                         track = track,
                         onClick = { onTrackClick(track) },
                         onLongClick = {
-                            // При долгом нажатии убираем из избранного
+                            // Долгое нажатие убирает трек из «Избранного»
                             playlistsViewModel.toggleFavorite(track, false)
                         }
                     )
                     if (index < favorites.size - 1) {
-                        HorizontalDivider(thickness = 0.5.dp, color = Color.LightGray, modifier = Modifier.padding(start = 56.dp))
+                        HorizontalDivider(
+                            thickness = 0.5.dp,
+                            color = Color.LightGray,
+                            modifier = Modifier.padding(start = 56.dp)
+                        )
                     }
                 }
             }
@@ -71,7 +84,6 @@ fun FavoritesScreen(
     }
 }
 
-// НОВЫЙ ЭЛЕМЕНТ СПИСКА С ДОЛГИМ НАЖАТИЕМ
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun FavoriteTrackItem(
@@ -89,20 +101,32 @@ private fun FavoriteTrackItem(
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Заглушка для обложки
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
-                .clip(RoundedCornerShape(8.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.Audiotrack,
+        val artwork = track.artworkUrl.ifBlank { track.artworkUrl100.orEmpty() }
+
+        if (artwork.isNotBlank()) {
+            AsyncImage(
+                model = artwork,
                 contentDescription = null,
-                tint = Color.Gray,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(8.dp)),
+                contentScale = ContentScale.Crop
             )
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(8.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Audiotrack,
+                    contentDescription = null,
+                    tint = Color.Gray,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
         }
 
         Spacer(modifier = Modifier.width(12.dp))

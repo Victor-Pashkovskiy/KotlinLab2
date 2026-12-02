@@ -17,7 +17,6 @@ class PlaylistsViewModel(
 
     val playlists: Flow<List<Playlist>> = playlistsRepository.getAllPlaylists()
 
-    // ВОТ ЭТО ПОЛЕ НУЖНО ДЛЯ ЭКРАНА ИЗБРАННОГО
     val favoriteList: Flow<List<Track>> = tracksRepository.getFavoriteTracks()
 
     fun createNewPlaylist(name: String, description: String, coverImageUri: String?) {
@@ -32,11 +31,21 @@ class PlaylistsViewModel(
         }
     }
 
-    // В PlaylistsViewModel
     fun addTrackToPlaylist(track: Track, playlistId: Long) {
         viewModelScope.launch(Dispatchers.IO) {
-            // Тебе нужно добавить метод в PlaylistsRepository и DAO для связи
-            playlistsRepository.addTrackToPlaylist(track.id, playlistId)
+            tracksRepository.addTrackToPlaylist(track, playlistId)
+        }
+    }
+
+    fun removeTrackFromPlaylist(trackId: Long, playlistId: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            tracksRepository.removeTrackFromPlaylist(trackId, playlistId)
+        }
+    }
+
+    fun deletePlaylistById(id: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            playlistsRepository.deletePlaylistById(id)
         }
     }
 }

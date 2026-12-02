@@ -18,9 +18,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
@@ -32,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.laba2.R
 import com.example.laba2.domain.model.Track
 import com.example.laba2.presentation.SearchState
@@ -118,6 +121,7 @@ fun SearchScreen(
                         .clickable {
                             if (text.isNotBlank()) {
                                 searchViewModel.updateQuery(text.trim())
+                                searchViewModel.search()
                                 keyboardController?.hide()
                                 focusManager.clearFocus()
                             }
@@ -153,6 +157,7 @@ fun SearchScreen(
                 onSearch = {
                     if (text.isNotBlank()) {
                         searchViewModel.updateQuery(text.trim())
+                        searchViewModel.search()
                         keyboardController?.hide()
                         focusManager.clearFocus()
                     }
@@ -167,14 +172,14 @@ fun SearchScreen(
                 .padding(top = 16.dp)
         ) {
             if (text.isEmpty()) {
-                // История
+                // История поиска
                 if (history.isNotEmpty()) {
                     LazyColumn {
-                        items(history) { track ->
+                        items(history) { query ->
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable { text = track.trackName }
+                                    .clickable { text = query }
                                     .padding(vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -185,7 +190,7 @@ fun SearchScreen(
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(track.trackName, style = MaterialTheme.typography.bodyLarge)
+                                Text(query, style = MaterialTheme.typography.bodyLarge)
                             }
                         }
                     }
@@ -201,14 +206,13 @@ fun SearchScreen(
                     is SearchState.Success -> {
                         val tracks = state.foundList
                         if (tracks.isEmpty()) {
-                            // ПЛЕЙСХОЛДЕР: НИЧЕГО НЕ НАЙДЕНО
                             Column(
                                 modifier = Modifier.fillMaxSize(),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
                                 Text(
-                                    text = "Ничего не нашлось",
+                                    text = stringResource(R.string.search_nothing_found),
                                     fontSize = 18.sp,
                                     color = MaterialTheme.colorScheme.onBackground
                                 )
@@ -232,7 +236,6 @@ fun SearchScreen(
                         }
                     }
                     is SearchState.Fail -> {
-                        // ПЛЕЙСХОЛДЕР: ОШИБКА СЕРВЕРА
                         Column(
                             modifier = Modifier.fillMaxSize(),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -245,7 +248,7 @@ fun SearchScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Проверьте подключение к интернету",
+                                text = stringResource(R.string.check_connection),
                                 fontSize = 14.sp,
                                 color = YpGray,
                                 textAlign = TextAlign.Center
@@ -277,20 +280,34 @@ fun SearchTrackItem(
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), RoundedCornerShape(8.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.Audiotrack,
+        val artwork = track.artworkUrl.ifBlank { track.artworkUrl100.orEmpty() }
+
+        if (artwork.isNotBlank()) {
+            AsyncImage(
+                model = artwork,
                 contentDescription = null,
-                tint = YpGray,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(8.dp)),
+                contentScale = ContentScale.Crop
             )
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), RoundedCornerShape(8.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Audiotrack,
+                    contentDescription = null,
+                    tint = YpGray,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
         }
+
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
             Text(

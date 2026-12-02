@@ -36,14 +36,8 @@ fun MainScreen(
     onSettingsClick: () -> Unit = {},
     onPlaylistsClick: () -> Unit = {},
     onFavoritesClick: () -> Unit = {},
-    onBottomSheetClick: () -> Unit = {},
-    navigateToSearch: () -> Unit = onSearchClick,
-    navigateToSettings: () -> Unit = onSettingsClick,
     modifier: Modifier = Modifier
 ) {
-    val searchAction = if (onSearchClick != {}) onSearchClick else navigateToSearch
-    val settingsAction = if (onSettingsClick != {}) onSettingsClick else navigateToSettings
-
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -69,7 +63,7 @@ fun MainScreen(
         MainMenuItem(
             icon = painterResource(R.drawable.ic_search),
             title = stringResource(R.string.menu_search),
-            onClick = searchAction
+            onClick = onSearchClick
         )
 
         MainMenuItem(
@@ -87,13 +81,7 @@ fun MainScreen(
         MainMenuItem(
             icon = painterResource(R.drawable.ic_settings),
             title = stringResource(R.string.menu_settings),
-            onClick = settingsAction
-        )
-
-        MainMenuItem(
-            icon = painterResource(R.drawable.ic_search),
-            title = "BottomSheet",
-            onClick = onBottomSheetClick
+            onClick = onSettingsClick
         )
     }
 }
