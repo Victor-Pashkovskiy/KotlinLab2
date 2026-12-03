@@ -28,6 +28,7 @@ import coil.compose.AsyncImage
 import com.example.laba2.R
 import com.example.laba2.domain.model.Track
 import com.example.laba2.presentation.PlaylistsViewModel
+import com.example.laba2.ui.components.TrackArtwork
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -103,31 +104,10 @@ private fun FavoriteTrackItem(
     ) {
         val artwork = track.artworkUrl.ifBlank { track.artworkUrl100.orEmpty() }
 
-        if (artwork.isNotBlank()) {
-            AsyncImage(
-                model = artwork,
-                contentDescription = null,
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(8.dp)),
-                contentScale = ContentScale.Crop
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
-                    .clip(RoundedCornerShape(8.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Audiotrack,
-                    contentDescription = null,
-                    tint = Color.Gray,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-        }
+        TrackArtwork(
+            artworkUrl = artwork,
+            modifier = Modifier.size(44.dp)
+        )
 
         Spacer(modifier = Modifier.width(12.dp))
 

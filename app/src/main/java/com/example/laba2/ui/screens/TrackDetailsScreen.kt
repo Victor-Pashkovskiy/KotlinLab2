@@ -25,6 +25,7 @@ import coil.compose.AsyncImage
 import com.example.laba2.R
 import com.example.laba2.domain.model.Playlist
 import com.example.laba2.domain.model.Track
+import com.example.laba2.ui.components.TrackArtwork
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,29 +63,11 @@ fun TrackDetailsScreen(
         ) {
             val artwork = track.artworkUrl.ifBlank { track.artworkUrl100.orEmpty() }
 
-            Box(
-                modifier = Modifier
-                    .size(200.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
-                contentAlignment = Alignment.Center
-            ) {
-                if (artwork.isNotBlank()) {
-                    AsyncImage(
-                        model = artwork,
-                        contentDescription = "Обложка трека",
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Filled.MusicNote,
-                        contentDescription = "Обложка трека",
-                        tint = Color.Gray,
-                        modifier = Modifier.size(64.dp)
-                    )
-                }
-            }
+            TrackArtwork(
+                artworkUrl = artwork,
+                modifier = Modifier.size(200.dp),
+                contentDescription = "Обложка трека"
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 

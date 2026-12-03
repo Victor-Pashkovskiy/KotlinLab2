@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.laba2.domain.model.Playlist
 import com.example.laba2.presentation.PlaylistsViewModel
+import com.example.laba2.ui.components.TrackArtwork
 
 @Composable
 fun PlaylistsScreen(
@@ -81,27 +82,11 @@ private fun PlaylistListItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Обложка
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(RoundedCornerShape(8.dp))
-        ) {
-            if (playlist.coverImageUri != null) {
-                AsyncImage(
-                    model = playlist.coverImageUri,
-                    contentDescription = playlist.name,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
-                )
-            } else {
-                Icon(
-                    imageVector = Icons.Filled.Audiotrack,
-                    contentDescription = null,
-                    tint = Color.Gray,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-        }
+        TrackArtwork(
+            artworkUrl = playlist.coverImageUri,
+            modifier = Modifier.size(48.dp),
+            contentDescription = playlist.name
+        )
 
         Spacer(modifier = Modifier.width(16.dp))
 

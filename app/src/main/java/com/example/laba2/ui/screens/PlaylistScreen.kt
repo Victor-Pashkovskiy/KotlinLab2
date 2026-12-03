@@ -27,6 +27,7 @@ import coil.compose.AsyncImage
 import com.example.laba2.R
 import com.example.laba2.domain.model.Track
 import com.example.laba2.presentation.PlaylistViewModel
+import com.example.laba2.ui.components.TrackArtwork
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -59,29 +60,12 @@ fun PlaylistScreen(
             }
         } else {
             Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                Box(
-                    modifier = Modifier
-                        .size(200.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (currentPlaylist.coverImageUri != null) {
-                        AsyncImage(
-                            model = Uri.parse(currentPlaylist.coverImageUri),
-                            contentDescription = "Обложка",
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Filled.Audiotrack,
-                            contentDescription = null,
-                            tint = Color.Gray,
-                            modifier = Modifier.size(64.dp)
-                        )
-                    }
-                }
+                TrackArtwork(
+                    artworkUrl = currentPlaylist.coverImageUri,
+                    modifier = Modifier.size(200.dp),
+                    contentDescription = "Обложка",
+                    shape = RoundedCornerShape(16.dp)
+                )
 
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(currentPlaylist.name, fontSize = 24.sp, fontWeight = FontWeight.Bold)
@@ -160,30 +144,10 @@ private fun PlaylistTrackItem(
     ) {
         val artwork = track.artworkUrl.ifBlank { track.artworkUrl100.orEmpty() }
 
-        if (artwork.isNotBlank()) {
-            AsyncImage(
-                model = artwork,
-                contentDescription = null,
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(8.dp)),
-                contentScale = ContentScale.Crop
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Audiotrack,
-                    contentDescription = null,
-                    tint = Color.Gray,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-        }
+        TrackArtwork(
+            artworkUrl = artwork,
+            modifier = Modifier.size(44.dp)
+        )
 
         Spacer(modifier = Modifier.width(12.dp))
 

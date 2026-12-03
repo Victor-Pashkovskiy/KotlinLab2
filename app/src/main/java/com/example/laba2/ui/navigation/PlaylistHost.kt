@@ -1,6 +1,6 @@
 package com.example.laba2.ui.navigation
 
-import android.net.Uri
+import android.util.Base64
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -55,17 +55,16 @@ fun PlaylistHost(
             SearchScreen(
                 searchViewModel = searchViewModel,
                 navigateToDetailScreen = { track ->
-                    val json = Uri.encode(gson.toJson(track))
-                    navController.navigate("details/$json")
+                    navController.navigate("details/${encodeTrack(track, gson)}")
                 },
                 navigateBack = { navController.popBackStack() }
             )
         }
 
         composable("details/{trackJson}") { backStackEntry: NavBackStackEntry ->
-            val json = backStackEntry.arguments?.getString("trackJson")
-            if (json != null) {
-                val track = gson.fromJson(Uri.decode(json), Track::class.java)
+            val encodedTrack = backStackEntry.arguments?.getString("trackJson")
+            val track = encodedTrack?.let { decodeTrack(it, gson) }
+            if (track != null) {
                 val favorites by playlistsViewModel.favoriteList.collectAsState(initial = emptyList())
                 val playlists by playlistsViewModel.playlists.collectAsState(initial = emptyList())
 
@@ -107,8 +106,7 @@ fun PlaylistHost(
                 playlistViewModel = playlistViewModel,
                 onBackClick = { navController.popBackStack() },
                 onTrackClick = { track ->
-                    val json = Uri.encode(gson.toJson(track))
-                    navController.navigate("details/$json")
+                    navController.navigate("details/${encodeTrack(track, gson)}")
                 }
             )
         }
@@ -125,8 +123,7 @@ fun PlaylistHost(
                 playlistsViewModel = playlistsViewModel,
                 onBackClick = { navController.popBackStack() },
                 onTrackClick = { track ->
-                    val json = Uri.encode(gson.toJson(track))
-                    navController.navigate("details/$json")
+                    navController.navigate("details/${encodeTrack(track, gson)}")
                 }
             )
         }
@@ -135,4 +132,27 @@ fun PlaylistHost(
             SettingScreen(onBackClick = { navController.popBackStack() })
         }
     }
+}
+
+/**
+ * Безопасно кодирует трек для передачи в маршрут навигации.
+ * Base64 URL-safe не содержит символов, ломающих маршрут (`/`, `?`, `#`, `%` и т.п.),
+ * поэтому обложка/аудио-ссылка больше не влияют на переход к деталям.
+ */
+private fun encodeTrack(track: Track, gson: Gson): String {
+    val json = gson.toJson(track)
+    return Base64.encodeToString(
+        json.toByteArray(Charsets.UTF_8),
+        Base64.URL_SAFE or Base64.NO_WRAP
+    )
+}
+
+private fun decodeTrack(encoded: String, gson: Gson): Track? {
+    return runCatching {
+        val json = String(
+            Base64.decode(encoded, Base64.URL_SAFE or Base64.NO_WRAP),
+            Charsets.UTF_8
+        )
+        gson.fromJson(json, Track::class.java)
+    }.getOrNull()
 }

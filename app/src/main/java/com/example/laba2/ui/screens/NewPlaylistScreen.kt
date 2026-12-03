@@ -26,6 +26,7 @@ import androidx.core.content.ContextCompat
 import coil.compose.AsyncImage
 import com.example.laba2.R
 import com.example.laba2.presentation.PlaylistsViewModel
+import com.example.laba2.ui.components.TrackArtwork
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -109,11 +110,10 @@ fun NewPlaylistScreen(
                     }
             ) {
                 if (coverUri != null) {
-                    AsyncImage(
-                        model = Uri.parse(coverUri),
+                    TrackArtwork(
+                        artworkUrl = coverUri,
                         contentDescription = stringResource(R.string.playlist_cover),
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
+                        modifier = Modifier.fillMaxSize()
                     )
                 } else {
                     Surface(
